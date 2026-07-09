@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FasalRakshak Pro — AI Post-Harvest Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#F4F6EC; --ink:#1F2A1B; --ink-soft:#4A5844;
+  --leaf:#2F7A33; --leaf-deep:#1E5423; --turmeric:#E9A116; --risk:#C24428;
+  --card:#fff; --line:#D8DECB; --radius:14px; --shadow:0 2px 10px rgba(31,42,27,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{font-family:'Mukta',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+h1,h2,h3{font-family:'Baloo 2',sans-serif}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--turmeric);outline-offset:2px;border-radius:6px}
+
+header{background:var(--leaf-deep);color:#F2F7EC;padding:12px 20px}
+.hin{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.35rem}
+.logo span{color:var(--turmeric)}
+.pro{background:var(--turmeric);color:#3A2B00;font-size:.65rem;font-weight:800;letter-spacing:1px;border-radius:5px;padding:2px 7px;vertical-align:middle}
+.ws{margin-left:auto;font-size:.78rem;display:flex;align-items:center;gap:6px;opacity:.9}
+.dot{width:9px;height:9px;border-radius:50%;background:#8a8a8a}
+.dot.on{background:#7ED957;box-shadow:0 0 6px #7ED957}
+
+.wrap{max-width:1180px;margin:22px auto 60px;padding:0 20px;display:grid;grid-template-columns:390px 1fr;gap:20px;align-items:start}
+@media(max-width:920px){.wrap{grid-template-columns:1fr}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.card h2{font-size:1.05rem;color:var(--leaf-deep);margin-bottom:12px}
+
+/* stats strip */
+.stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.stat .n{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.7rem;color:var(--leaf-deep)}
+.stat .l{font-size:.78rem;color:var(--ink-soft)}
+.stat.warn .n{color:var(--risk)}
+
+/* form */
+.chips{display:flex;gap:8px;margin-bottom:14px}
+.chip{flex:1;border:2px solid var(--line);background:#FAFBF5;border-radius:10px;padding:8px 6px;font-weight:600;color:var(--ink-soft);font-size:.92rem}
+.chip.on{border-color:var(--leaf);background:#EAF4E8;color:var(--leaf-deep)}
+.drop{border:2px dashed #B9C4A6;border-radius:10px;background:#FAFBF5;min-height:120px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;position:relative;text-align:center;color:var(--ink-soft);font-size:.88rem;overflow:hidden;padding:12px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop img{max-height:150px;max-width:100%;border-radius:8px}
+.field{margin-top:12px}
+.field label{display:flex;justify-content:space-between;font-weight:600;font-size:.88rem;margin-bottom:4px}
+.field output{font-family:'Baloo 2',sans-serif;color:var(--leaf-deep);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--leaf)}
+.go{margin-top:16px;width:100%;background:var(--leaf);color:#fff;border:none;border-radius:10px;font-family:'Baloo 2',sans-serif;font-size:1.05rem;font-weight:700;padding:12px}
+.go:hover{background:var(--leaf-deep)} .go:disabled{background:#AABBA3;cursor:not-allowed}
+
+/* result */
+.result-empty{color:#9A8C5C;text-align:center;padding:26px 8px;font-size:.9rem}
+.badge{display:inline-block;border:2.5px solid currentColor;border-radius:8px;font-family:'Baloo 2',sans-serif;font-weight:800;letter-spacing:1px;padding:1px 12px;transform:rotate(-2deg);font-size:.9rem}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.rbox{background:#FAFBF5;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.rbox .n{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.35rem}
+.rbox .l{font-size:.72rem;color:var(--ink-soft)}
+.alert{border-radius:10px;padding:12px 14px;font-weight:600;border:1.5px solid;margin-top:4px}
+.alert .en{display:block;font-size:.82rem;font-weight:500;opacity:.85;margin-top:2px}
+.alert.safe{background:#EAF4E8;border-color:#BFDCB8;color:var(--leaf-deep)}
+.alert.moderate{background:#FBF3DC;border-color:#EBD9A8;color:#7A5A0E}
+.alert.high{background:#FAE9E2;border-color:#EAC0B0;color:#93321D}
+.alert.critical{background:#F6DEDA;border-color:#DFA394;color:#7E1F0C}
+.vf{margin-top:12px;font-size:.8rem;color:var(--ink-soft);background:#FAFBF5;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:ui-monospace,monospace;white-space:pre-wrap}
+
+/* charts */
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.charts{grid-template-columns:1fr}}
+.chart-box{position:relative;height:210px}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--ink-soft);border-bottom:2px solid var(--line);padding:7px 8px}
+td{padding:8px;border-bottom:1px solid var(--line)}
+.pill{border-radius:99px;padding:1px 10px;font-size:.74rem;font-weight:700;white-space:nowrap}
+.pill.safe{background:#EAF4E8;color:var(--leaf-deep)} .pill.moderate{background:#FBF3DC;color:#7A5A0E}
+.pill.high{background:#FAE9E2;color:#93321D} .pill.critical{background:#F6DEDA;color:#7E1F0C}
+.del{background:none;border:none;color:#B04A32;font-size:.95rem}
+
+/* toast */
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:50}
+.toast{background:#7E1F0C;color:#fff;border-radius:10px;padding:12px 16px;font-weight:600;font-size:.88rem;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:320px;animation:pop .25s ease}
+.toast.safe-t{background:var(--leaf-deep)}
+@keyframes pop{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+
+<header><div class="hin">
+  <div class="logo">Fasal<span>Rakshak</span> <span class="pro">PRO</span></div>
+  <div class="ws"><span class="dot" id="wsDot"></span><span id="wsTxt">connecting…</span></div>
+</div></header>
+
+<main class="wrap">
+
+  <!-- stats -->
+  <div class="stats" id="stats">
+    <div class="stat"><div class="n" id="sTotal">0</div><div class="l">Total batches analyzed</div></div>
+    <div class="stat warn"><div class="n" id="sCrit">0</div><div class="l">Critical batches</div></div>
+    <div class="stat"><div class="n" id="sLoss">0%</div><div class="l">Avg. estimated loss</div></div>
+    <div class="stat"><div class="n" id="sRem">0</div><div class="l">Avg. safe days left</div></div>
+  </div>
+
+  <!-- analyze -->
+  <section class="card">
+    <h2>🔬 Nayi Jaanch · New Analysis</h2>
+    <div class="chips">
+      <button class="chip on" data-c="potato">🥔 Aloo</button>
+      <button class="chip" data-c="onion">🧅 Pyaaz</button>
+      <button class="chip" data-c="tomato">🍅 Tamatar</button>
+    </div>
+    <div class="drop">
+      <input type="file" id="file" accept="image/*" aria-label="Photo upload">
+      <div id="dropInner">📷 <strong>Photo daalo</strong><span style="font-size:.78rem">upaj ke paas se, achhi roshni mein</span></div>
+    </div>
+    <div class="field"><label>Temperature <output id="tOut">24 °C</output></label><input type="range" id="temp" min="0" max="45" value="24"></div>
+    <div class="field"><label>Humidity <output id="hOut">60 %</output></label><input type="range" id="hum" min="10" max="100" value="60"></div>
+    <div class="field"><label>Days stored <output id="dOut">5 din</output></label><input type="range" id="days" min="0" max="120" value="5"></div>
+    <button class="go" id="go" disabled>Jaanch karo · Analyze</button>
+
+    <div id="result"><div class="result-empty">Report yahan aayegi — photo daalke Analyze dabao.</div></div>
+  </section>
+
+  <!-- right column -->
+  <div style="display:grid;gap:20px">
+    <section class="card">
+      <h2>📊 Storage Analytics</h2>
+      <div class="charts">
+        <div class="chart-box"><canvas id="tierChart"></canvas></div>
+        <div class="chart-box"><canvas id="commChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🧾 Batch Log <span style="font-size:.75rem;font-weight:500;color:var(--ink-soft)">(live via WebSocket)</span></h2>
+      <div style="overflow-x:auto"> 
+      <table>
+        <thead><tr><th>#</th><th>Time</th><th>Commodity</th><th>Temp</th><th>Damage</th><th>Safe Days</th><th>Risk</th><th></th></tr></thead>
+        <tbody id="blog"><tr><td colspan="8" style="color:#9A8C5C">Abhi koi batch nahi.</td></tr></tbody>
+      </table>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<div id="toasts"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const API = '';   // same origin
+let commodity='potato', fileBlob=null, tierChart=null, commChart=null;
+
+document.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  ch.classList.add('on'); commodity=ch.dataset.c;
+}));
+[['temp','tOut',' °C'],['hum','hOut',' %'],['days','dOut',' din']].forEach(([i,o,s])=>{
+  $(i).addEventListener('input',()=>$(o).textContent=$(i).value+s);
+});
+$('file').addEventListener('change',()=>{
+  const f=$('file').files[0]; if(!f)return;
+  fileBlob=f;
+  const img=document.createElement('img'); img.src=URL.createObjectURL(f); img.alt='produce';
+  $('dropInner').innerHTML=''; $('dropInner').appendChild(img);
+  $('go').disabled=false;
+});
+
+$('go').addEventListener('click', async ()=>{
+  $('go').disabled=true; $('go').textContent='Analyzing…';
+  const fd=new FormData();
+  fd.append('image',fileBlob);
+  fd.append('commodity',commodity);
+  fd.append('temp',$('temp').value);
+  fd.append('humidity',$('hum').value);
+  fd.append('days_stored',$('days').value);
+  try{
+    const res=await fetch(API+'/api/analyze',{method:'POST',body:fd});
+    if(!res.ok) throw new Error((await res.json()).detail||'analysis failed');
+    const r=await res.json();
+    renderResult(r);
+    refreshAll();
+  }catch(e){
+    $('result').innerHTML=`<div class="alert critical" style="margin-top:14px">${e.message}</div>`;
+  }
+  $('go').disabled=false; $('go').textContent='Jaanch karo · Analyze';
+});
+
+const COL={safe:'#2F7A33',moderate:'#C98D0B',high:'#C24428',critical:'#8E2410'};
+
+function renderResult(r){
+  const col=COL[r.risk_tier];
+  const vf=r.vision_features;
+  $('result').innerHTML=`
+    <div style="text-align:center;margin-top:16px">
+      <span class="badge" style="color:${col}">${r.risk_tier_hi} · ${r.risk_tier_en}</span>
+      <div style="font-size:.75rem;color:var(--ink-soft);margin-top:4px">model confidence: ${(r.confidence*100).toFixed(0)}%</div>
+    </div>
+    <div class="rgrid">
+      <div class="rbox"><div class="n" style="color:${col}">${r.remaining_days}</div><div class="l">Safe days left</div></div>
+      <div class="rbox"><div class="n" style="color:${col}">~${r.estimated_loss_pct}%</div><div class="l">Est. loss</div></div>
+      <div class="rbox"><div class="n" style="color:${col}">${(r.damage_score*100).toFixed(0)}%</div><div class="l">Visual damage</div></div>
+    </div>
+    <div class="alert ${r.risk_tier}">${r.advisory_hi}<span class="en">${r.advisory_en}</span></div>
+    ${r.tip?`<div style="font-size:.83rem;color:var(--ink-soft);margin-top:8px">💡 ${r.tip}</div>`:''}
+    <div class="vf">vision → rot:${vf.rot_ratio}  brown:${vf.brown_ratio}  green:${vf.green_ratio}  mold:${vf.mold_ratio}
+texture → v_std:${vf.v_std}  edges:${vf.edge_density}</div>`;
+}
+
+async function refreshAll(){
+  const [stats,batches]=await Promise.all([
+    fetch(API+'/api/stats').then(r=>r.json()),
+    fetch(API+'/api/batches').then(r=>r.json())
+  ]);
+  $('sTotal').textContent=stats.total_batches;
+  $('sCrit').textContent=stats.critical_batches;
+  $('sLoss').textContent=stats.avg_estimated_loss_pct+'%';
+  $('sRem').textContent=stats.avg_remaining_days;
+  drawCharts(stats);
+  drawTable(batches);
+}
+
+function drawTable(rows){
+  if(!rows.length){$('blog').innerHTML='<tr><td colspan="8" style="color:#9A8C5C">Abhi koi batch nahi.</td></tr>';return}
+  const NAMES={potato:'Aloo',onion:'Pyaaz',tomato:'Tamatar'};
+  $('blog').innerHTML=rows.map(r=>`<tr>
+    <td>${r.id}</td>
+    <td>${new Date(r.created_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</td>
+    <td>${NAMES[r.commodity]}</td><td>${r.temp}°C</td>
+    <td>${(r.damage_score*100).toFixed(0)}%</td><td><b>${r.remaining_days}</b></td>
+    <td><span class="pill ${r.risk_tier}">${r.risk_tier.toUpperCase()}</span></td>
+    <td><button class="del" onclick="delBatch(${r.id})" aria-label="delete">✕</button></td>
+  </tr>`).join('');
+}
+
+async function delBatch(id){
+  await fetch(API+'/api/batches/'+id,{method:'DELETE'});
+  refreshAll();
+}
+
+function drawCharts(stats){
+  if(typeof Chart==='undefined'){   // CDN offline — charts skip, baaki dashboard chalta rahe
+    document.querySelectorAll('.chart-box').forEach(b=>b.innerHTML='<div style="color:#9A8C5C;font-size:.85rem;padding:20px;text-align:center">Charts ke liye internet chahiye (Chart.js CDN)</div>');
+    return;
+  }
+  const tiers=['safe','moderate','high','critical'];
+  const tierData=tiers.map(t=>stats.by_tier[t]||0);
+  const comms=['potato','onion','tomato'];
+  const commData=comms.map(c=>stats.by_commodity[c]||0);
+  if(tierChart)tierChart.destroy(); if(commChart)commChart.destroy();
+  tierChart=new Chart($('tierChart'),{type:'doughnut',
+    data:{labels:['Safe','Moderate','High','Critical'],datasets:[{data:tierData,backgroundColor:['#2F7A33','#E9A116','#C24428','#8E2410'],borderWidth:0}]},
+    options:{plugins:{title:{display:true,text:'Risk distribution'},legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},maintainAspectRatio:false}});
+  commChart=new Chart($('commChart'),{type:'bar',
+    data:{labels:['Aloo','Pyaaz','Tamatar'],datasets:[{data:commData,backgroundColor:'#2F7A33',borderRadius:6}]},
+    options:{plugins:{title:{display:true,text:'Batches by commodity'},legend:{display:false}},scales:{y:{ticks:{precision:0}}},maintainAspectRatio:false}});
+}
+
+/* ---------- WebSocket live alerts ---------- */
+function connectWS(){
+  const proto=location.protocol==='https:'?'wss':'ws';
+  const ws=new WebSocket(`${proto}://${location.host}/ws/alerts`);
+  ws.onopen=()=>{$('wsDot').classList.add('on');$('wsTxt').textContent='live alerts on';setInterval(()=>ws.readyState===1&&ws.send('ping'),25000)};
+  ws.onclose=()=>{$('wsDot').classList.remove('on');$('wsTxt').textContent='reconnecting…';setTimeout(connectWS,3000)};
+  ws.onmessage=ev=>{
+    const msg=JSON.parse(ev.data);
+    if(msg.type==='analysis'){
+      const d=msg.data;
+      if(d.risk_tier==='critical'||d.risk_tier==='high'){
+        toast(`🚨 Batch #${d.batch_id}: ${d.advisory_hi}`);
+      }
+      refreshAll();
+    }
+  };
+}
+function toast(txt){
+  const t=document.createElement('div');t.className='toast';t.textContent=txt;
+  $('toasts').appendChild(t);setTimeout(()=>t.remove(),6000);
+}
+
+connectWS();
+refreshAll();
+</script>
+</body>
+</html>
